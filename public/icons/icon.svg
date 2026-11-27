@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="100" fill="#F6F2EA"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#1B1A17" stroke-width="8"/>
+  <circle cx="256" cy="180" r="16" fill="#E4572E"/>
+  <path d="M256 180 V360" stroke="#1B1A17" stroke-width="12" stroke-linecap="round"/>
+  <text x="256" y="420" font-family="Georgia, serif" font-size="52" font-weight="bold" fill="#1B1A17" text-anchor="middle">EDUCAST</text>
+</svg>

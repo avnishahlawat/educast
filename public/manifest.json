@@ -1,0 +1,22 @@
+{
+  "name": "Educast — A Living Timetable",
+  "short_name": "Educast",
+  "description": "Lecture notifications that actually get read. A living timetable, like a printed railway schedule that breathes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F2EA",
+  "theme_color": "#F6F2EA",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
