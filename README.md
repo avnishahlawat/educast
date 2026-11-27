@@ -20,16 +20,20 @@ Full Stack Development (FSD) Project Submission (Session 2026-27)
 
 ---
 
-## 2. Deployment and Access
+## 2. Live Deployment URL
 
-- Local Application URL: http://localhost:3000
-- Production Deployment: Configured for Render Web Service (live URL to be updated once deployed)
+- Deployed Render URL: https://educast-9oib.onrender.com/
+- Login Portal: https://educast-9oib.onrender.com/login
+- Local Development URL: http://localhost:3000
 
 ---
 
 ## 3. User Login Credentials (All Roles)
 
-The platform implements role-based access control for Administrators, Faculty, Class Representatives, and Students. The default evaluation password for all accounts is `password123`.
+The platform implements role-based access control for Administrators, Faculty, Class Representatives, and Students. All accounts use the password `password123`.
+
+- Admin Username: `ADMIN001` | Admin Password: `password123` (use the **Faculty Portal** tab on `/login`)
+- Student Username: `2400320100289` | Student Password: `password123` (use the **Student Portal** tab on `/login`)
 
 | User Role | Username / Identifier | Password | Access Scope and Responsibilities |
 | :--- | :--- | :--- | :--- |
