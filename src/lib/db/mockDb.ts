@@ -458,9 +458,13 @@ export const INITIAL_USERS: User[] = [
   },
 ];
 
+export const AUTH_COOKIE_NAME = "educast_auth";
+export const AUTH_CHANGE_EVENT = "educast-auth-change";
+
 class EducastStore {
   private users: User[] = [...INITIAL_USERS];
   private currentUserId: string = INITIAL_USERS[5].id; // Default: Aarav Sharma (CSE-15)
+  private authenticated: boolean = false;
   private buildings: Building[] = [...INITIAL_BUILDINGS];
   private rooms: Room[] = [...INITIAL_ROOMS];
   private subjects: Subject[] = [...INITIAL_SUBJECTS];
@@ -523,14 +527,73 @@ class EducastStore {
     return typeof window !== "undefined" && typeof localStorage !== "undefined";
   }
 
+  private getCookie(name: string): string | null {
+    if (typeof document === "undefined") return null;
+    const prefix = `${name}=`;
+    const parts = document.cookie.split(";");
+    for (const part of parts) {
+      const trimmed = part.trim();
+      if (trimmed.startsWith(prefix)) {
+        return decodeURIComponent(trimmed.slice(prefix.length));
+      }
+    }
+    return null;
+  }
+
+  private setAuthCookie(userId: string) {
+    if (typeof document === "undefined") return;
+    const secure =
+      typeof window !== "undefined" && window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${AUTH_COOKIE_NAME}=${encodeURIComponent(userId)}; path=/; max-age=604800; SameSite=Lax${secure}`;
+  }
+
+  private clearAuthCookie() {
+    if (typeof document === "undefined") return;
+    document.cookie = `${AUTH_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+  }
+
+  private emitAuthChange() {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+    }
+  }
+
+  /**
+   * Synchronizes in-memory authentication state with browser cookie and storage.
+   */
+  syncAuthFromStorage(): boolean {
+    if (!this.isBrowser()) return this.authenticated;
+    try {
+      const cookieUserId = this.getCookie(AUTH_COOKIE_NAME);
+      if (cookieUserId) {
+        const foundByCookie = this.users.find((u) => u.id === cookieUserId);
+        if (foundByCookie) {
+          this.currentUserId = foundByCookie.id;
+          this.authenticated = true;
+          if (
+            localStorage.getItem("educast_current_user_id") !== foundByCookie.id ||
+            localStorage.getItem("educast_authenticated") !== "true"
+          ) {
+            localStorage.setItem("educast_current_user_id", foundByCookie.id);
+            localStorage.setItem("educast_authenticated", "true");
+          }
+          return true;
+        }
+        this.clearAuthCookie();
+      }
+
+      this.authenticated = false;
+      localStorage.removeItem("educast_authenticated");
+      return false;
+    } catch {
+      return this.authenticated;
+    }
+  }
+
   private hydrateFromStorage() {
     if (!this.isBrowser()) return;
     try {
-      const storedUser = localStorage.getItem("educast_current_user_id");
-      if (storedUser) {
-        const found = this.users.find((u) => u.id === storedUser);
-        if (found) this.currentUserId = storedUser;
-      }
+      this.syncAuthFromStorage();
       const storedHolidays = localStorage.getItem("educast_holidays");
       if (storedHolidays) {
         this.holidays = JSON.parse(storedHolidays);
@@ -545,14 +608,21 @@ class EducastStore {
   private saveToStorage() {
     if (!this.isBrowser()) return;
     try {
-      localStorage.setItem("educast_current_user_id", this.currentUserId);
+      if (this.authenticated) {
+        localStorage.setItem("educast_current_user_id", this.currentUserId);
+        localStorage.setItem("educast_authenticated", "true");
+      }
       localStorage.setItem("educast_holidays", JSON.stringify(this.holidays));
       localStorage.setItem("educast_topic_logs", JSON.stringify(this.topicLogs));
     } catch {}
   }
 
-  // Authentication by Roll Number (Student) or Faculty ID (Faculty)
-  authenticate(identifier: string, pass: string): { success: boolean; user?: User; error?: string } {
+  // Authentication by Roll Number (Student) or Faculty ID (Faculty / Admin)
+  authenticate(
+    identifier: string,
+    pass: string,
+    expectedRoleGroup?: "student" | "faculty"
+  ): { success: boolean; user?: User; error?: string } {
     const cleanId = identifier.trim().toUpperCase();
     const found = this.users.find((u) => {
       if (u.roll_no && u.roll_no.toUpperCase() === cleanId) return true;
@@ -569,9 +639,55 @@ class EducastStore {
       return { success: false, error: "Incorrect password. Default demo password is 'password123'." };
     }
 
+    if (expectedRoleGroup === "student" && (found.role === "faculty" || found.role === "admin")) {
+      return {
+        success: false,
+        error: "This is a Faculty / Admin ID. Please switch to the Faculty Portal tab to sign in.",
+      };
+    }
+
+    if (expectedRoleGroup === "faculty" && found.role === "student") {
+      return {
+        success: false,
+        error: "This is a Student Roll Number. Please switch to the Student Portal tab to sign in.",
+      };
+    }
+
     this.currentUserId = found.id;
+    this.authenticated = true;
     this.saveToStorage();
+    this.setAuthCookie(found.id);
+    this.emitAuthChange();
     return { success: true, user: found };
+  }
+
+  isAuthenticated(): boolean {
+    return this.authenticated;
+  }
+
+  establishSession(userId?: string): User {
+    if (userId) {
+      const target = this.users.find((u) => u.id === userId);
+      if (target) this.currentUserId = target.id;
+    }
+    this.authenticated = true;
+    this.saveToStorage();
+    this.setAuthCookie(this.currentUserId);
+    this.emitAuthChange();
+    return this.getCurrentUser();
+  }
+
+  logout(): void {
+    this.authenticated = false;
+    this.currentUserId = INITIAL_USERS[5].id;
+    if (this.isBrowser()) {
+      try {
+        localStorage.removeItem("educast_authenticated");
+        localStorage.removeItem("educast_current_user_id");
+      } catch {}
+    }
+    this.clearAuthCookie();
+    this.emitAuthChange();
   }
 
   getCurrentUser(): User {

@@ -1,6 +1,7 @@
 // ============================================================================
 // EDUCAST BOTTOM NAVIGATION BAR
 // Today, Week, Calendar, Alerts, Me + Broadcast trigger for Faculty & Admin
+// Hidden on Login/Onboarding screens and when unauthenticated
 // ============================================================================
 
 "use client";
@@ -9,18 +10,44 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Clock, Layers, Calendar as CalendarIcon, Bell, User as UserIcon, Radio } from "lucide-react";
-import { mockDb } from "../lib/db/mockDb";
+import { AUTH_CHANGE_EVENT, mockDb } from "../lib/db/mockDb";
 
 export const BottomNav: React.FC = () => {
   const pathname = usePathname();
   const [mounted, setMounted] = useState<boolean>(false);
+  const [isAuthed, setIsAuthed] = useState<boolean>(false);
   const [canBroadcast, setCanBroadcast] = useState<boolean>(false);
 
   useEffect(() => {
     setMounted(true);
-    const user = mockDb.getCurrentUser();
-    setCanBroadcast(user.role === "faculty" || user.role === "admin");
-  }, []);
+
+    const syncNav = () => {
+      const authed = mockDb.syncAuthFromStorage();
+      setIsAuthed(authed);
+      if (authed) {
+        const user = mockDb.getCurrentUser();
+        setCanBroadcast(user.role === "faculty" || user.role === "admin");
+      } else {
+        setCanBroadcast(false);
+      }
+    };
+
+    syncNav();
+    window.addEventListener(AUTH_CHANGE_EVENT, syncNav);
+    return () => window.removeEventListener(AUTH_CHANGE_EVENT, syncNav);
+  }, [pathname]);
+
+  const hideNav =
+    !mounted ||
+    !isAuthed ||
+    pathname === "/login" ||
+    pathname === "/onboarding" ||
+    pathname?.startsWith("/login/") ||
+    pathname?.startsWith("/onboarding/");
+
+  if (hideNav) {
+    return null;
+  }
 
   const navItems = [
     { label: "Today", href: "/", icon: Clock },
@@ -59,7 +86,7 @@ export const BottomNav: React.FC = () => {
         })}
 
         {/* Broadcast shortcut button for verified Faculty / Admin */}
-        {mounted && canBroadcast && (
+        {canBroadcast && (
           <Link
             href="/broadcast"
             className="absolute right-3 -top-5 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-vermilion text-white font-mono text-xs font-semibold shadow-md hover:bg-vermilion-hover transition-transform active:scale-95"

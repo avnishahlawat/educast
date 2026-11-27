@@ -30,7 +30,7 @@ Full Stack Development (FSD) Project Submission (Session 2026-27)
 
 ## 3. User Login Credentials (All Roles)
 
-The platform implements role-based access control for Administrators, Faculty, Class Representatives, and Students. All accounts use the password `password123`.
+The platform opens directly to the login portal (`/login`) for unauthenticated visitors and implements role-based access control for Administrators, Faculty, and Students. All accounts use the password `password123`.
 
 - Admin Username: `ADMIN001` | Admin Password: `password123` (use the **Faculty Portal** tab on `/login`)
 - Student Username: `2400320100289` | Student Password: `password123` (use the **Student Portal** tab on `/login`)
@@ -40,13 +40,14 @@ The platform implements role-based access control for Administrators, Faculty, C
 | Administrator | ADMIN001 | password123 | Campus management, holiday declarations, timetable ingestion, delivery monitoring |
 | Faculty (HOD) | PROF101 | password123 | Dr. Pankaj Kumar Sharma (HOD & Professor). Lesson records and department broadcasts |
 | Faculty (Teacher) | ASST318 | password123 | Mr. Vinay Singh (Design and Analysis of Algorithms - BCS 503). Room KC-402 |
-| Faculty (Teacher) | ASST335 | password123 | Ms. Tripti Panday (Database Management Systems - BCS 501). Room KC-401 |
+| Faculty (Teacher) | ASST335 | password123 | Ms. Tanvi Shree (Database Management Systems - BCS 501). Room KC-402 |
+| Faculty (Teacher) | ASST380 | password123 | Ms. Tripti Panday (Database Management Systems - BCS 501). Room KC-401 |
 | Faculty (Teacher) | ASSC201 | password123 | Dr. Jitendra Kumar Jindal (Associate Professor). Room KC-401 |
-| Faculty (Teacher) | ASSC210 | password123 | Dr. Seema (Machine Learning Techniques - BCS 055). Room KC-401 / KC-402 |
-| Class Representative | 2400320100312 | password123 | Rohan Patel (Class Representative, CSE-15). Class change alerts and notices |
+| Faculty (Teacher) | ASSC210 | password123 | Dr. Seema (Machine Learning Techniques - BCS 055). Room KC-401 |
 | Student (CSE-15) | 2400320100289 | password123 | Aarav Sharma (3rd Year, Semester 5, Section CSE-15). Primary room KC-402 |
+| Student (CSE-15) | 2400320100312 | password123 | Aanya Tyagi (3rd Year, Semester 5, Section CSE-15). Primary room KC-402 |
 | Student (CSE-14) | 2400320100217 | password123 | Aayush Saxena (3rd Year, Semester 5, Section CSE-14). Primary room KC-401 |
-| Student (CSE-16) | 2400320100365 | password123 | Kunal Rawat (3rd Year, Semester 5, Section CSE-16). Primary room KC-403 |
+| Student (CSE-16) | 2400320100361 | password123 | Aditya Kapoor (3rd Year, Semester 5, Section CSE-16). Primary room KC-403 |
 
 ---
 

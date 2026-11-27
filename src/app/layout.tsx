@@ -4,6 +4,7 @@ import { TopHeader } from "@/components/TopHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { Footer } from "@/components/Footer";
+import { AuthGuard } from "@/components/AuthGuard";
 
 export const metadata: Metadata = {
   title: "Educast — A Living Timetable",
@@ -39,7 +40,7 @@ export default function RootLayout({
         <OfflineBanner />
         <TopHeader />
         <main className="flex-1 pb-24">
-          {children}
+          <AuthGuard>{children}</AuthGuard>
           <Footer />
         </main>
         <BottomNav />

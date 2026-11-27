@@ -13,6 +13,7 @@ import {
   Trash2,
   CheckCircle,
   Copy,
+  LogOut,
 } from "lucide-react";
 
 export default function MePage() {
@@ -71,11 +72,19 @@ export default function MePage() {
     a.click();
   };
 
+  const handleSignOut = () => {
+    mockDb.logout();
+    if (typeof window !== "undefined") {
+      window.location.href = "/login";
+    }
+  };
+
   const handleDeleteAccount = () => {
     if (confirm("Are you sure? This will remove your phone registration and erase offline timetable cache.")) {
+      mockDb.logout();
       if (typeof window !== "undefined") {
         localStorage.clear();
-        window.location.href = "/onboarding";
+        window.location.href = "/login";
       }
     }
   };
@@ -303,6 +312,13 @@ export default function MePage() {
           className="w-full h-10 rounded border border-ink/15 dark:border-ink-dark/15 font-mono text-xs font-medium text-ink dark:text-ink-dark flex items-center justify-center gap-2 hover:bg-paper-muted dark:hover:bg-paper-muted-dark transition-colors"
         >
           <Download size={14} /> Download All My Data (JSON)
+        </button>
+
+        <button
+          onClick={handleSignOut}
+          className="w-full h-10 rounded border border-ink/20 dark:border-ink-dark/20 font-mono text-xs font-semibold text-ink dark:text-ink-dark flex items-center justify-center gap-2 hover:bg-paper-muted dark:hover:bg-paper-muted-dark transition-colors"
+        >
+          <LogOut size={14} /> Sign Out of Account
         </button>
 
         <button

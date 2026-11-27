@@ -40,6 +40,7 @@ export default function OnboardingPage() {
       channel,
       reminder_style: reminderStyle,
     });
+    mockDb.establishSession();
     router.push("/");
   };
 

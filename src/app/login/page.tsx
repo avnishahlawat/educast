@@ -40,21 +40,17 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const res = mockDb.authenticate(identifier, password);
+      const res = mockDb.authenticate(identifier, password, roleMode);
       if (res.success && res.user) {
-        // Enforce role consistency if student vs faculty was chosen
-        if (roleMode === "student" && res.user.role === "faculty") {
-          setErrorMsg("This is a Faculty ID. Please switch to the Faculty tab to sign in.");
-          setIsLoading(false);
-          return;
+        let target = "/";
+        if (typeof window !== "undefined") {
+          const nextParam = new URLSearchParams(window.location.search).get("next");
+          if (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")) {
+            target = nextParam;
+          }
         }
-        if (roleMode === "faculty" && res.user.role === "student") {
-          setErrorMsg("This is a Student Roll Number. Please switch to the Student tab to sign in.");
-          setIsLoading(false);
-          return;
-        }
-
-        router.push("/");
+        router.push(target);
+        router.refresh();
       } else {
         setErrorMsg(res.error || "Authentication failed. Check your ID and password.");
         setIsLoading(false);
